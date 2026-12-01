@@ -1,6 +1,6 @@
 <a routerLink="/clases">← Cancelar</a>
 
-<h1 style="margin-top: 0.8rem">Nueva clase</h1>
+<h1 style="margin-top: 0.8rem">{{ id() ? 'Editar clase' : 'Nueva clase' }}</h1>
 
 @if (erroresServidor().length) {
   <div class="aviso aviso--error">
@@ -73,5 +73,10 @@
     <button class="boton" type="submit" [disabled]="guardando()">
       {{ guardando() ? 'Guardando…' : 'Guardar' }}
     </button>
+    @if (id()) {
+      <button class="boton boton--peligro" type="button" [disabled]="guardando()" (click)="eliminar()">
+        Eliminar
+      </button>
+    }
   </div>
 </form>

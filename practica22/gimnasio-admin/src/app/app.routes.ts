@@ -5,6 +5,7 @@ import { Login } from './paginas/login/login';
 import { Miembros } from './paginas/miembros/miembros';
 import { Panel } from './paginas/panel/panel';
 import { soloAdmin } from './sesion/solo-admin';
+import { sinCambiosPendientes } from './guardias/sin-cambios-pendientes';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
@@ -14,11 +15,19 @@ export const routes: Routes = [
     canActivate: [soloAdmin],
     children: [
       { path: 'clases', component: ListaClases, title: 'Clases · Admin' },
-      {
+            {
         path: 'clases/nueva',
         loadComponent: () =>
           import('./paginas/formulario-clase/formulario-clase').then((m) => m.FormularioClase),
         title: 'Nueva clase · Admin',
+        canDeactivate: [sinCambiosPendientes],
+      },
+      {
+        path: 'clases/:id/editar',
+        loadComponent: () =>
+          import('./paginas/formulario-clase/formulario-clase').then((m) => m.FormularioClase),
+        title: 'Editar clase · Admin',
+        canDeactivate: [sinCambiosPendientes],
       },
       { path: 'horarios', component: Horarios, title: 'Horarios · Admin' },
       { path: 'miembros', component: Miembros, title: 'Miembros · Admin' },

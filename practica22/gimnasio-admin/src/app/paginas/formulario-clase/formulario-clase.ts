@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { API_URL } from '../../config';
@@ -17,7 +17,7 @@ const IMAGENES = Array.from({ length: 8 }, (_, i) => `/img/clase-0${i + 1}.jpg`)
   templateUrl: './formulario-clase.html',
   styleUrl: './formulario-clase.css',
 })
-export class FormularioClase {
+export class FormularioClase implements OnInit {
   private readonly api = inject(ClasesApi);
   private readonly catalogo = inject(Catalogo);
   private readonly router = inject(Router);
@@ -25,6 +25,9 @@ export class FormularioClase {
   protected readonly categorias = CATEGORIAS;
   protected readonly imagenes = IMAGENES;
   protected readonly apiUrl = API_URL;
+
+  /** El :id de la URL (withComponentInputBinding). undefined en /clases/nueva. */
+  readonly id = input<string>();
 
   protected readonly guardando = signal(false);
   protected readonly erroresServidor = signal<string[]>([]);
@@ -37,8 +40,26 @@ export class FormularioClase {
     imagen: [IMAGENES[0], Validators.required],
   });
 
+  /** Se pone en true al guardar o eliminar, para que la guarda deje salir. */
+  private guardado = false;
+
   protected get f() {
     return this.form.controls;
+  }
+
+  /** La consulta la hace la guarda canDeactivate (un método, no un computed). */
+  puedeSalir(): boolean {
+    return this.guardado || !this.form.dirty;
+  }
+
+  ngOnInit(): void {
+    const id = this.id();
+    if (!id) return; // /clases/nueva: no hay nada que cargar
+
+    this.api.obtener(Number(id)).subscribe({
+      next: (clase) => this.form.patchValue(clase),
+      error: (e) => this.erroresServidor.set([mensajeDeApi(e)]),
+    });
   }
 
   protected guardar(): void {
@@ -50,16 +71,39 @@ export class FormularioClase {
     this.guardando.set(true);
     this.erroresServidor.set([]);
 
-    // Sin .subscribe() la petición NUNCA se envía.
-    this.api.crear(this.form.getRawValue()).subscribe({
+    const datos = this.form.getRawValue();
+    const id = this.id();
+
+    // La misma función: con id manda PATCH, sin id manda POST.
+    const peticion = id ? this.api.actualizar(Number(id), datos) : this.api.crear(datos);
+
+    peticion.subscribe({
       next: () => {
+        this.guardado = true;
         this.catalogo.recargar();
         this.router.navigate(['/clases']);
       },
       error: (e: HttpErrorResponse) => {
-        // El 400 trae un mensaje por cada regla; lo demás se traduce.
         const mensajes = e.status === 400 ? mensajesDelCuerpo(e.error) : [];
         this.erroresServidor.set(mensajes.length ? mensajes : [mensajeDeApi(e)]);
+        this.guardando.set(false);
+      },
+    });
+  }
+
+  protected eliminar(): void {
+    const id = Number(this.id());
+    if (!confirm(`¿Eliminar «${this.f.nombre.value}»? Se borran también sus horarios.`)) return;
+
+    this.guardando.set(true);
+    this.api.eliminar(id).subscribe({
+      next: () => {
+        this.guardado = true;
+        this.catalogo.recargar();
+        this.router.navigate(['/clases']);
+      },
+      error: (e) => {
+        this.erroresServidor.set([mensajeDeApi(e)]);
         this.guardando.set(false);
       },
     });

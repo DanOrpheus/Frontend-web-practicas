@@ -21,11 +21,11 @@ Hecho por **Daniel Gutiérrez Flores - _00000132987_**
 > El guardia `canActivate` se ejecuta únicamente cuando el router intenta entrar a una ruta, es decir, durante una navegación; no vigila la sesión de forma continua. Por eso `salir()` en **panel.ts** no solo borra la sesión, sino que también navega a `/login`: sin esa navegación no ocurriría ninguna entrada de ruta y la pantalla seguiría mostrando el panel aunque ya no hubiera sesión.
 
 ## Ejercicio 3:
-### 6. ¿?
-> 
+### 6. ¿Cómo decide un mismo formulario, con dos rutas, si manda POST o PATCH?
+> Las rutas `clases/nueva` y `clases/:id/editar` cargan el mismo **FormularioClase**, y con `withComponentInputBinding` el parámetro `:id` llega al input `id`. En `guardar()` la decisión es `id ? actualizar(...) : crear(...)`: en `/clases/nueva` el id es `undefined` y se envía POST; en la ruta de edición hay id y se envía PATCH.
 
-### 7. ¿?
-> 
+### 7. ¿Por qué el estado del formulario no se puede observar con un `computed()`?
+> Porque los formularios reactivos no son señales: `form.dirty`, `touched` o `valid` son propiedades comunes del objeto, y un `computed()` solo se recalcula cuando cambia una señal que lee. Un `computed(() => this.form.dirty)` quedaría con el primer valor guardado. Por eso `puedeSalir()` en **formulario-clase.ts** es un método que lee `form.dirty` en el momento en que la guarda lo consulta.
 
-### 8. ¿?
-> 
+### 8. ¿Qué diferencia hay entre `canActivate` y `canDeactivate`, y qué casos no cubre la guarda de salida?
+> `canActivate` se evalúa antes de entrar a una ruta (como **soloAdmin**); `canDeactivate` se evalúa antes de salir de ella y recibe la instancia del componente, lo que permite llamar a `puedeSalir()` en **sinCambiosPendientes**. La guarda solo interviene en navegaciones dentro de la aplicación, de modo que no cubre cerrar la pestaña, recargar la página ni escribir una dirección externa; para eso haría falta el evento `beforeunload` del navegador.
