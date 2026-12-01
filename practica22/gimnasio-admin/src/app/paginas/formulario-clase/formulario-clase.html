@@ -1,6 +1,6 @@
 <a routerLink="/clases">← Cancelar</a>
 
-<h1 style="margin-top: 0.8rem">{{ id() ? 'Editar clase' : 'Nueva clase' }}</h1>
+<h1 style="margin-top: 0.8rem">Nueva clase</h1>
 
 @if (erroresServidor().length) {
   <div class="aviso aviso--error">
@@ -13,13 +13,11 @@
 <form class="tarjeta formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
   <div class="campo">
     <label for="nombre">Nombre</label>
-
     <input id="nombre" formControlName="nombre" />
-    
     @if (f.nombre.touched && f.nombre.hasError('required')) {
       <span class="error">El nombre es obligatorio.</span>
     }
-    @if (f.nombre.hasError('maxlength')) {
+    @if (f.nombre.touched && f.nombre.hasError('maxlength')) {
       <span class="error">Máximo 80 caracteres.</span>
     }
   </div>
@@ -43,7 +41,6 @@
       @if (f.duracionMin.touched && f.duracionMin.hasError('min')) {
         <span class="error">La duración mínima es de 10 minutos.</span>
       }
-
       @if (f.duracionMin.touched && f.duracionMin.hasError('multiploDe')) {
         <span class="error">La duración va en bloques de 5 minutos (45, 50, 55…).</span>
       }
@@ -57,6 +54,9 @@
     @if (f.descripcion.touched && f.descripcion.hasError('required')) {
       <span class="error">La descripción es obligatoria.</span>
     }
+    @if (f.descripcion.touched && f.descripcion.hasError('maxlength')) {
+      <span class="error">Máximo 255 caracteres.</span>
+    }
   </div>
 
   <div class="campo">
@@ -66,17 +66,12 @@
         <option [value]="img">{{ img }}</option>
       }
     </select>
-    <!-- <img class="vista-previa" [src]="apiUrl + f.imagen.value" alt="" /> -->
+    <img class="vista-previa" [src]="apiUrl + f.imagen.value" alt="" />
   </div>
 
   <div class="acciones">
     <button class="boton" type="submit" [disabled]="guardando()">
       {{ guardando() ? 'Guardando…' : 'Guardar' }}
     </button>
-    @if (id()) {
-      <button class="boton boton--peligro" type="button" [disabled]="guardando()" (click)="eliminar()">
-        Eliminar
-      </button>
-    }
   </div>
 </form>

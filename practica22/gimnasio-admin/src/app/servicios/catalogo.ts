@@ -57,5 +57,4 @@ export class Catalogo {
     this.seleccionada.set(null);
     this.recurso.reload();
   }
-
 }

@@ -1,6 +1,7 @@
 import { TitleCasePipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import type { Clase } from '../../modelos/clase';
+import { API_URL } from '../../config';
 
 @Component({
   selector: 'app-tarjeta-clase',
@@ -9,6 +10,7 @@ import type { Clase } from '../../modelos/clase';
   styleUrl: './tarjeta-clase.css',
 })
 export class TarjetaClase {
+  protected readonly apiUrl = API_URL;
   readonly clase = input.required<Clase>();
 
   readonly activa = input(false);

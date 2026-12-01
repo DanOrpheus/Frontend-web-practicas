@@ -53,9 +53,6 @@
           <span class="dato__clave">Duración</span>
           <span class="dato__valor">{{ c.duracionMin }} min</span>
         </div>
-        <div class="acciones">
-          <a class="boton" [routerLink]="['/clases', c.id, 'editar']">Editar</a>
-        </div>
       } @else {
         <p class="vacio">Da clic en una clase para ver su detalle.</p>
       }
