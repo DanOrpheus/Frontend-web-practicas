@@ -14,11 +14,11 @@ Hecho por **Daniel Gutiérrez Flores - _00000132987_**
 > Los observables de `HttpClient` son perezosos: la petición no se envía hasta que alguien se suscribe. Si en `guardar()` se escribiera `this.api.crear(datos)` sin `.subscribe(...)`, al pulsar Guardar no aparecería ningún POST en la pestaña Red, no se guardaría nada y tampoco habría error.
 
 ## Ejercicio 2:
-### 4. ¿?
-> 
+### 4. ¿A qué pieza de React corresponden las rutas hijas (`children`), el interceptor y el guardia?
+> Las rutas hijas corresponden a las rutas anidadas de React Router con un layout que usa `<Outlet />`: como se vio en **app.routes.ts**, **Panel** es el layout y sus `children` son las páginas. El interceptor equivale a los interceptores de Axios (`api.interceptors.request.use`), aquí **conToken** y **alFallar** en **interceptores.ts**. El guardia equivale al componente de ruta protegida con `<Navigate>`, que en este proyecto es la función **soloAdmin**.
 
-### 5. ¿?
-> 
+### 5. ¿Cuándo se ejecuta el guardia y por qué `salir()` tiene que navegar al login?
+> El guardia `canActivate` se ejecuta únicamente cuando el router intenta entrar a una ruta, es decir, durante una navegación; no vigila la sesión de forma continua. Por eso `salir()` en **panel.ts** no solo borra la sesión, sino que también navega a `/login`: sin esa navegación no ocurriría ninguna entrada de ruta y la pantalla seguiría mostrando el panel aunque ya no hubiera sesión.
 
 ## Ejercicio 3:
 ### 6. ¿?
