@@ -52,6 +52,10 @@ export class Catalogo {
     this.visibles().reduce((suma, c) => suma + c.duracionMin, 0),
   );
 
+  /** El texto buscado. Vive aquí para que sobreviva al cambiar de página. */
+  private readonly _texto = signal('');
+  readonly texto = this._texto.asReadonly();
+
   filtrar(categoria: Categoria | 'todas'): void {
     this.categoria.set(categoria);
     const elegida = this.seleccionada();
@@ -62,6 +66,13 @@ export class Catalogo {
 
   seleccionar(clase: Clase): void {
     this.seleccionada.update((actual) => (actual?.id === clase.id ? null : clase));
+  }
+
+  /** Una búsqueda nueva: se quita la selección y se manda al tubo. */
+  buscar(texto: string): void {
+    this._texto.set(texto);
+    this.seleccionada.set(null);
+    this.busquedas.next(texto);
   }
 
   /** Se llama después de crear, editar o eliminar: vuelve a pedir la misma búsqueda. */

@@ -17,6 +17,14 @@
   </div>
 </section>
 
+<div class="buscador">
+  <input type="search" [formControl]="busqueda" placeholder="Buscar por nombre: yoga, box…"
+         aria-label="Buscar clases" autocomplete="off" />
+  <span class="buscador__estado">
+    @if (catalogo.cargando()) { buscando… }
+  </span>
+</div>
+
 <app-filtro-categoria />
 
 @if (catalogo.error(); as error) {
@@ -36,7 +44,12 @@
           [activa]="clase.id === catalogo.seleccionada()?.id"
           (seleccionar)="catalogo.seleccionar($event)" />
       } @empty {
-        <p class="vacio">No hay clases con ese filtro.</p>
+          @if (catalogo.texto()) {
+            <p class="vacio">No hay clases que coincidan con «{{ catalogo.texto() }}».</p>
+          } @else {
+            <p class="vacio">No hay clases con ese filtro.</p>
+          }
+        }
       }
     </div>
 
