@@ -8,6 +8,13 @@ import type { Clase, ClaseNueva, Sobre } from '../modelos/clase';
 export class ClasesApi {
   private readonly http = inject(HttpClient);
 
+  listar(q = '') {
+    const params = q ? { q } : undefined; // sin texto: sin parámetro
+    return this.http
+      .get<Sobre<Clase[]>>(`${API_URL}/clases`, { params })
+      .pipe(map((r) => r.data));
+  }
+
   crear(datos: ClaseNueva) {
     return this.http.post<Sobre<Clase>>(`${API_URL}/clases`, datos).pipe(map((r) => r.data));
   }
